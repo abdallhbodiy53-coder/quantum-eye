@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Eye — منظومة الأمن السيبراني التفاعلية</title>
+  <style>
+    /* =================================================================
+       1. إعدادات الألوان والثيمات الأساسية
+       ================================================================= */
+    :root {
+      --accent: #00f5d4;
+      --accent-soft: rgba(0, 245, 212, 0.22);
+      --panel-bg: rgba(9, 13, 22, 0.82);
+      --border-color: rgba(255, 255, 255, 0.14);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #05070c;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    .hero-section {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #05070c;
+    }
+
+    canvas#scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 920px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 82vh;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .hero-badge {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .hero-content {
+      pointer-events: auto;
+      margin-top: auto;
+      margin-bottom: 12px;
+      padding: 18px 22px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(5, 7, 12, 0.18), rgba(5, 7, 12, 0.86));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-title {
+      font-size: clamp(1.6rem, 3.4vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.22;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.88rem, 1.4vw, 0.98rem);
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto 18px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-primary, .btn-ghost {
+      appearance: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #041014;
+      border: 1px solid var(--accent);
+      box-shadow: 0 8px 22px var(--accent-soft);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .btn-ghost {
+      background: var(--panel-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .customizer-toggle {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--panel-bg);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease;
+    }
+
+    .customizer-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      z-index: 20;
+      max-width: 96vw;
+    }
+
+    .controls.open {
+      display: flex;
+    }
+
+    .controls button {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .controls button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      width: 72px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .next-section {
+      min-height: 45vh;
+      padding: 56px 24px;
+      background: #080c14;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .next-section h2 {
+      font-size: 1.5rem;
+    }
+
+    .next-section p {
+      color: var(--text-muted);
+      max-width: 560px;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+  <button id="customizerToggle" class="customizer-toggle" type="button">تخصيص المعاينة</button>
+
+  <header class="hero-section" id="hero">
+    <canvas id="scene"></canvas>
+
+    <div class="hero-overlay">
+      <div class="hero-badge">
+        <span class="status-dot"></span>
+        <span>Quantum Eye UI • منظومة استشعار وأمن سيبراني</span>
+      </div>
+
+      <!-- ===============================================================
+           2. النصوص والأزرار الرئيسية (عدّلها حسب هوية مشروعك)
+           =============================================================== -->
+      <div class="hero-content">
+        <h1 class="hero-title">درعك الرقمي الذكي.</h1>
+        <p class="hero-subtitle">
+          واجهة تفاعلية تتبع المؤشر وتستجيب للنبضات لمنصات الأمن السيبراني.
+        </p>
+        <div class="hero-actions">
+          <button id="pulseDemoBtn" class="btn-primary" type="button">إطلاق نبضة فحص</button>
+          <button id="scrollDemoBtn" class="btn-ghost" type="button">استكشاف أقسام المنصة</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="next-section" id="afterHero">
+    <h2>قسم محتوى المنصة بعد الواجهة (Hero)</h2>
+    <p>
+      هنا يبدأ باقي الموقع الفعلي (الخدمات، المزايا، أو الأعمال). بهذه الطريقة يشتغل المكوّن كواجهة افتتاحية جذابة دون أن يحجب بقية الصفحة.
+    </p>
+  </section>
+
+  <div class="controls" id="controlsBar">
+    <button id="toggleBtn" class="active" type="button">إيقاف مؤقت</button>
+    <button data-theme="cyan" class="active" type="button">سماوي نيون</button>
+    <button data-theme="amber" type="button">ذهبي دافئ</button>
+    <button data-theme="violet" type="button">بنفسجي عميق</button>
+    <div class="slider-group">
+      <label for="speedRange">المطر</label>
+      <input id="speedRange" type="range" min="0.4" max="2.2" step="0.1" value="1" />
+    </div>
+    <div class="slider-group">
+      <label for="reachRange">المدى</label>
+      <input id="reachRange" type="range" min="0.6" max="1.6" step="0.05" value="1.25" />
+    </div>
+    <div class="slider-group">
+      <label for="smoothRange">اللحاق</label>
+      <input id="smoothRange" type="range" min="0.02" max="0.2" step="0.01" value="0.05" />
+    </div>
+    <button id="resetBtn" type="button">إعادة ضبط</button>
+  </div>
+
+  <script>
+    /* =================================================================
+       3. محرك التفاعل والعين والمطر والنبضات
+       ================================================================= */
+    const STORAGE_KEY = "quantum_eye_hero_settings_v1";
+
+    const defaultSettings = {
+      theme: "cyan",
+      speedMultiplier: 1,
+      reachMultiplier: 1.25,
+      followSmoothness: 0.05
+    };
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultSettings };
+        const parsed = JSON.parse(raw);
+        return {
+          theme: ["cyan", "amber", "violet"].includes(parsed.theme) ? parsed.theme : defaultSettings.theme,
+          speedMultiplier: typeof parsed.speedMultiplier === "number" ? parsed.speedMultiplier : defaultSettings.speedMultiplier,
+          reachMultiplier: typeof parsed.reachMultiplier === "number" ? parsed.reachMultiplier : defaultSettings.reachMultiplier,
+          followSmoothness: typeof parsed.followSmoothness === "number" ? parsed.followSmoothness : defaultSettings.followSmoothness
+        };
+      } catch {
+        return { ...defaultSettings };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: activeThemeKey,
+          speedMultiplier,
+          reachMultiplier,
+          followSmoothness
+        }));
+      } catch {}
+    }
+
+    const heroSection = document.getElementById("hero");
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+
+    const themes = {
+      cyan: {
+        accent: "#00f5d4",
+        soft: "rgba(0, 245, 212, 0.22)",
+        irisOuter: "#00bbf9",
+        irisInner: "#00f5d4",
+        rainHead: "#e0fbfc",
+        rainBody: "rgba(0, 245, 212, 0.68)",
+        rainDim: "rgba(0, 187, 249, 0.22)",
+        ringGlow: "rgba(0, 245, 212, 0.35)"
+      },
+      amber: {
+        accent: "#ffb703",
+        soft: "rgba(255, 183, 3, 0.22)",
+        irisOuter: "#fb8500",
+        irisInner: "#ffd166",
+        rainHead: "#fff8e7",
+        rainBody: "rgba(255, 183, 3, 0.7)",
+        rainDim: "rgba(251, 133, 0, 0.22)",
+        ringGlow: "rgba(255, 183, 3, 0.35)"
+      },
+      violet: {
+        accent: "#c77dff",
+        soft: "rgba(199, 125, 255, 0.22)",
+        irisOuter: "#7b2cbf",
+        irisInner: "#e0aaff",
+        rainHead: "#f8edff",
+        rainBody: "rgba(199, 125, 255, 0.7)",
+        rainDim: "rgba(123, 44, 191, 0.24)",
+        ringGlow: "rgba(199, 125, 255, 0.35)"
+      }
+    };
+
+    const initial = loadSettings();
+    let activeThemeKey = initial.theme;
+    let currentTheme = themes[activeThemeKey];
+    let running = true;
+    let speedMultiplier = initial.speedMultiplier;
+    let reachMultiplier = initial.reachMultiplier;
+    let followSmoothness = initial.followSmoothness;
+
+    let pupilDilateSmooth = 0;
+    let clickBoost = 0;
+    let time = 0;
+    let lastInteractionTime = 0;
+    let idleBlinkCooldown = 0;
+    let quickBlinkProgress = 0;
+    let quickBlinkDirection = 0;
+
+    const pulses = [];
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const pointer = {
+      x: 0,
+      y: 0,
+      targetX: 0,
+      targetY: 0,
+      active: false
+    };
+
+    const glyphs = "01アイウエオカキクケコサシスセソ<>/{}[]*+=#";
+    let drops = [];
+    const fontSize = 16;
+
+    function initDrops() {
+      const columns = Math.ceil(width / fontSize);
+      drops = Array.from({ length: columns }, (_, i) => ({
+        x: i * fontSize,
+        y: Math.random() * -height,
+        speed: 1.6 + Math.random() * 3.4,
+        length: 8 + Math.floor(Math.random() * 14),
+        charTick: Math.floor(Math.random() * 10),
+        glyph: glyphs[Math.floor(Math.random() * glyphs.length)]
+      }));
+    }
+
+    function resize() {
+      const rect = heroSection.getBoundingClientRect();
+      width = Math.max(320, rect.width);
+      height = Math.max(480, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (!pointer.active) {
+        pointer.x = width * 0.5;
+        pointer.y = height * 0.45;
+        pointer.targetX = width * 0.5;
+        pointer.targetY = height * 0.45;
+      }
+      initDrops();
+    }
+
+    function registerInteraction() {
+      lastInteractionTime = time;
+      idleBlinkCooldown = 0;
+    }
+
+    function spawnPulse(x, y) {
+      pulses.push({
+        x,
+        y,
+        radius: 10,
+        maxRadius: Math.max(width, height) * 0.28,
+        alpha: 0.75
+      });
+      clickBoost = Math.min(1, clickBoost + 0.55);
+    }
+
+    window.addEventListener("resize", resize);
+
+    heroSection.addEventListener("pointermove", (e) => {
+      const rect = heroSection.getBoundingClientRect();
+      pointer.targetX = e.clientX - rect.left;
+      pointer.targetY = e.clientY - rect.top;
+      pointer.active = true;
+      registerInteraction();
+    });
+
+    heroSection.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button") || e.target.closest(".controls")) return;
+      const rect = heroSection.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      pointer.targetX = px;
+      pointer.targetY = py;
+      pointer.active = true;
+      registerInteraction();
+      spawnPulse(px, py);
+    });
+
+    heroSection.addEventListener("pointerleave", () => {
+      pointer.active = false;
+    });
+
+    const customizerToggle = document.getElementById("customizerToggle");
+    const controlsBar = document.getElementById("controlsBar");
+    const pulseDemoBtn = document.getElementById("pulseDemoBtn");
+    const scrollDemoBtn = document.getElementById("scrollDemoBtn");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const speedRange = document.getElementById("speedRange");
+    const reachRange = document.getElementById("reachRange");
+    const smoothRange = document.getElementById("smoothRange");
+    const resetBtn = document.getElementById("resetBtn");
+    const themeButtons = document.querySelectorAll("button[data-theme]");
+
+    customizerToggle.addEventListener("click", () => {
+      controlsBar.classList.toggle("open");
+    });
+
+    pulseDemoBtn.addEventListener("click", () => {
+      registerInteraction();
+      spawnPulse(width * 0.5, height * 0.44);
+    });
+
+    scrollDemoBtn.addEventListener("click", () => {
+      document.getElementById("afterHero").scrollIntoView({ behavior: "smooth" });
+    });
+
+    function applyTheme(key) {
+      activeThemeKey = key;
+      currentTheme = themes[key];
+      document.documentElement.style.setProperty("--accent", currentTheme.accent);
+      document.documentElement.style.setProperty("--accent-soft", currentTheme.soft);
+      themeButtons.forEach((b) => b.classList.toggle("active", b.dataset.theme === key));
+    }
+
+    function syncControlsToState() {
+      applyTheme(activeThemeKey);
+      speedRange.value = String(speedMultiplier);
+      reachRange.value = String(reachMultiplier);
+      smoothRange.value = String(followSmoothness);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      running = !running;
+      toggleBtn.textContent = running ? "إيقاف مؤقت" : "استئناف";
+      toggleBtn.classList.toggle("active", running);
+    });
+
+    speedRange.addEventListener("input", (e) => {
+      speedMultiplier = parseFloat(e.target.value);
+      saveSettings();
+    });
+
+    reachRange.addEventListener("input", (e) => {
+      reachMultiplier = parseFloat(e.target.value);
+      saveSettings();
+    });
+
+    smoothRange.addEventListener("input", (e) => {
+      followSmoothness = parseFloat(e.target.value);
+      saveSettings();
+    });
+
+    themeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(btn.dataset.theme);
+        saveSettings();
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      activeThemeKey = defaultSettings.theme;
+      speedMultiplier = defaultSettings.speedMultiplier;
+      reachMultiplier = defaultSettings.reachMultiplier;
+      followSmoothness = defaultSettings.followSmoothness;
+      syncControlsToState();
+      saveSettings();
+    });
+
+    function drawPulses() {
+      ctx.save();
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const p = pulses[i];
+        if (running) {
+          p.radius += (p.maxRadius - p.radius) * 0.06 + 2.2;
+          p.alpha *= 0.945;
+        }
+        if (p.alpha < 0.02 || p.radius > p.maxRadius) {
+          pulses.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = currentTheme.accent;
+        ctx.globalAlpha = p.alpha;
+        ctx.lineWidth = 2;
+        ctx.shadowColor = currentTheme.accent;
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawMatrixRain(cx, cy, exclusionRadius) {
+      ctx.save();
+      ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.textAlign = "center";
+
+      for (const drop of drops) {
+        if (running) {
+          drop.y += drop.speed * speedMultiplier;
+          drop.charTick++;
+          if (drop.charTick % 6 === 0) {
+            drop.glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
+          }
+          if (drop.y - drop.length * fontSize > height) {
+            drop.y = -Math.random() * 180;
+            drop.speed = 1.6 + Math.random() * 3.4;
+          }
+        }
+
+        for (let k = 0; k < drop.length; k++) {
+          const gy = drop.y - k * fontSize;
+          if (gy < -fontSize || gy > height + fontSize) continue;
+
+          const dx = drop.x + fontSize * 0.5 - cx;
+          const dy = gy - cy;
+          if (Math.hypot(dx, dy) < exclusionRadius) continue;
+
+          const fallFactor = 1 - k / drop.length;
+          if (k === 0) {
+            ctx.fillStyle = currentTheme.rainHead;
+          } else if (k < 4) {
+            ctx.fillStyle = currentTheme.rainBody;
+            ctx.globalAlpha = Math.max(0.15, fallFactor * 0.85);
+          } else {
+            ctx.fillStyle = currentTheme.rainDim;
+            ctx.globalAlpha = Math.max(0.08, fallFactor * 0.45);
+          }
+
+          const ch = k === 0 ? drop.glyph : glyphs[(drop.charTick + k * 3) % glyphs.length];
+          ctx.fillText(ch, drop.x + fontSize * 0.5, gy);
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+
+    function updateIdleBlink() {
+      if (!running) return;
+      const idleDuration = time - lastInteractionTime;
+
+      if (idleDuration > 2.4 && quickBlinkDirection === 0 && idleBlinkCooldown <= 0) {
+        quickBlinkDirection = 1;
+        idleBlinkCooldown = 2.6;
+      }
+
+      if (idleBlinkCooldown > 0) {
+        idleBlinkCooldown = Math.max(0, idleBlinkCooldown - 0.016);
+      }
+
+      if (quickBlinkDirection === 1) {
+        quickBlinkProgress += 0.22;
+        if (quickBlinkProgress >= 1) {
+          quickBlinkProgress = 1;
+          quickBlinkDirection = -1;
+        }
+      } else if (quickBlinkDirection === -1) {
+        quickBlinkProgress -= 0.16;
+        if (quickBlinkProgress <= 0) {
+          quickBlinkProgress = 0;
+          quickBlinkDirection = 0;
+        }
+      }
+    }
+
+    function drawEye(cx, cy) {
+      updateIdleBlink();
+
+      const baseRadius = Math.min(width, height) * 0.15;
+      const eyeWidth = baseRadius * 1.65;
+      const blinkCycle = (Math.sin(time * 1.15) + 1) * 0.5;
+      const naturalBlink = Math.pow(blinkCycle, 14) > 0.96 ? 0.08 : 1;
+      const idleBlinkFactor = 1 - quickBlinkProgress * 0.92;
+      const eyeHeight = baseRadius * 0.78 * naturalBlink * idleBlinkFactor;
+
+      let targetDilate = 0;
+      if (pointer.active) {
+        const dFromCenter = Math.hypot(pointer.x - cx, pointer.y - cy);
+        const maxProximity = Math.min(width, height) * 0.42;
+        targetDilate = Math.max(0, 1 - dFromCenter / maxProximity);
+      }
+
+      if (running) {
+        clickBoost *= 0.92;
+        const combinedDilate = Math.min(1, targetDilate + clickBoost * 0.45);
+        pupilDilateSmooth += (combinedDilate - pupilDilateSmooth) * 0.08;
+      }
+
+      const glowScale = 1.05 + pupilDilateSmooth * 0.22;
+      const ambientGlow = ctx.createRadialGradient(cx, cy, baseRadius * 0.15, cx, cy, eyeWidth * glowScale);
+      ambientGlow.addColorStop(0, currentTheme.ringGlow);
+      ambientGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+      ctx.save();
+      ctx.fillStyle = ambientGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, eyeWidth * glowScale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - eyeWidth, cy);
+      ctx.bezierCurveTo(
+        cx - eyeWidth * 0.55, cy - eyeHeight * 1.35,
+        cx + eyeWidth * 0.55, cy - eyeHeight * 1.35,
+        cx + eyeWidth, cy
+      );
+      ctx.bezierCurveTo(
+        cx + eyeWidth * 0.55, cy + eyeHeight * 1.35,
+        cx - eyeWidth * 0.55, cy + eyeHeight * 1.35,
+        cx - eyeWidth, cy
+      );
+      ctx.closePath();
+
+      const scleraGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, eyeWidth);
+      scleraGrad.addColorStop(0, "#111927");
+      scleraGrad.addColorStop(0.75, "#090d16");
+      scleraGrad.addColorStop(1, "#05070c");
+      ctx.fillStyle = scleraGrad;
+      ctx.fill();
+      ctx.clip();
+
+      let targetOffsetX = Math.cos(time * 0.8) * (eyeWidth * 0.14) * reachMultiplier;
+      let targetOffsetY = Math.sin(time * 1.1) * (eyeHeight * 0.18) * reachMultiplier;
+
+      if (pointer.active) {
+        const angle = Math.atan2(pointer.y - cy, pointer.x - cx);
+        const dist = Math.min(Math.hypot(pointer.x - cx, pointer.y - cy) / 210, 1);
+        targetOffsetX = Math.cos(angle) * (eyeWidth * 0.24 * reachMultiplier) * dist;
+        targetOffsetY = Math.sin(angle) * (eyeHeight * 0.34 * reachMultiplier) * dist;
+      }
+
+      const pupilX = cx + targetOffsetX;
+      const pupilY = cy + targetOffsetY;
+      const openFactor = Math.max(naturalBlink * idleBlinkFactor, 0.25);
+      const irisRadius = Math.max(10, baseRadius * 0.52 * openFactor);
+
+      const irisGrad = ctx.createRadialGradient(
+        pupilX, pupilY, irisRadius * 0.15,
+        pupilX, pupilY, irisRadius * 1.15
+      );
+      irisGrad.addColorStop(0, currentTheme.irisInner);
+      irisGrad.addColorStop(0.6, currentTheme.irisOuter);
+      irisGrad.addColorStop(1, "rgba(10, 15, 25, 0.9)");
+
+      ctx.beginPath();
+      ctx.arc(pupilX, pupilY, irisRadius, 0, Math.PI * 2);
+      ctx.fillStyle = irisGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 1;
+      const rays = 24;
+      for (let i = 0; i < rays; i++) {
+        const a = (i / rays) * Math.PI * 2 + time * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(pupilX + Math.cos(a) * (irisRadius * 0.35), pupilY + Math.sin(a) * (irisRadius * 0.35));
+        ctx.lineTo(pupilX + Math.cos(a) * irisRadius, pupilY + Math.sin(a) * irisRadius);
+        ctx.stroke();
+      }
+
+      const dilateFactor = 1 + pupilDilateSmooth * 0.38;
+      const pupilRadius = Math.min(
+        irisRadius * 0.78,
+        irisRadius * (0.42 + Math.sin(time * 2.2) * 0.035) * dilateFactor
+      );
+      ctx.beginPath();
+      ctx.arc(pupilX, pupilY, pupilRadius, 0, Math.PI * 2);
+      ctx.fillStyle = "#030508";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(
+        pupilX - irisRadius * 0.32,
+        pupilY - irisRadius * 0.32,
+        irisRadius * 0.18,
+        irisRadius * 0.1,
+        -Math.PI / 5,
+        0,
+        Math.PI * 2
+      );
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.fill();
+
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - eyeWidth, cy);
+      ctx.bezierCurveTo(
+        cx - eyeWidth * 0.55, cy - eyeHeight * 1.35,
+        cx + eyeWidth * 0.55, cy - eyeHeight * 1.35,
+        cx + eyeWidth, cy
+      );
+      ctx.bezierCurveTo(
+        cx + eyeWidth * 0.55, cy + eyeHeight * 1.35,
+        cx - eyeWidth * 0.55, cy + eyeHeight * 1.35,
+        cx - eyeWidth, cy
+      );
+      ctx.closePath();
+      ctx.strokeStyle = currentTheme.accent;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = currentTheme.accent;
+      ctx.shadowBlur = 14 + clickBoost * 10;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function animate() {
+      if (running) {
+        time += 0.016 * speedMultiplier;
+        pointer.x += (pointer.targetX - pointer.x) * followSmoothness;
+        pointer.y += (pointer.targetY - pointer.y) * followSmoothness;
+      }
+
+      ctx.fillStyle = "rgba(5, 7, 12, 0.24)";
+      ctx.fillRect(0, 0, width, height);
+
+      const cx = width * 0.5;
+      const cy = height * 0.44;
+      const exclusionRadius = Math.min(width, height) * 0.18;
+
+      drawMatrixRain(cx, cy, exclusionRadius);
+      drawPulses();
+      drawEye(cx, cy);
+
+      requestAnimationFrame(animate);
+    }
+
+    syncControlsToState();
+    resize();
+    animate();
+  </script>
+</body>
+</html>
