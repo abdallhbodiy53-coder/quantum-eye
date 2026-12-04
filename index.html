@@ -256,6 +256,56 @@
       max-width: 560px;
       line-height: 1.65;
     }
+
+    /* =================================================================
+       2. تحسين الاستجابة لشاشات الموبايل فقط
+       ================================================================= */
+    @media (max-width: 768px) {
+      .hero-overlay {
+        min-height: 100vh;
+        padding: 64px 16px 24px;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      .hero-content {
+        margin-top: 0;
+        margin-bottom: 0;
+        width: 100%;
+        max-width: 420px;
+        padding: 16px 14px;
+        background: transparent;
+        border: none;
+        backdrop-filter: none;
+        box-shadow: none;
+      }
+
+      .hero-subtitle {
+        max-width: 100%;
+        margin-bottom: 16px;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .btn-primary,
+      .btn-ghost {
+        width: 100%;
+      }
+
+      .controls {
+        bottom: 10px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .slider-group input[type="range"] {
+        width: 58px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -271,7 +321,7 @@
       </div>
 
       <!-- ===============================================================
-           2. النصوص والأزرار الرئيسية (عدّلها حسب هوية مشروعك)
+           3. النصوص والأزرار الرئيسية (عدّلها حسب هوية مشروعك)
            =============================================================== -->
       <div class="hero-content">
         <h1 class="hero-title">درعك الرقمي الذكي.</h1>
@@ -315,7 +365,7 @@
 
   <script>
     /* =================================================================
-       3. محرك التفاعل والعين والمطر والنبضات
+       4. محرك التفاعل والعين والمطر والنبضات
        ================================================================= */
     const STORAGE_KEY = "quantum_eye_hero_settings_v1";
 
