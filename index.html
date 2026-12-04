@@ -258,52 +258,28 @@
     }
 
     /* =================================================================
-       2. تحسين الاستجابة لشاشات الموبايل فقط
+       2. ضبط المربع والكلام والزرارين على الموبايل في مكانهم الطبيعي
        ================================================================= */
     @media (max-width: 768px) {
-      .hero-overlay {
-        min-height: 100vh;
-        padding: 64px 16px 24px;
-        justify-content: center;
-        gap: 20px;
-      }
-
       .hero-content {
-        margin-top: 0;
-        margin-bottom: 0;
-        width: 100%;
-        max-width: 420px;
-        padding: 16px 14px;
         background: transparent;
         border: none;
         backdrop-filter: none;
         box-shadow: none;
-      }
-
-      .hero-subtitle {
-        max-width: 100%;
-        margin-bottom: 16px;
+        padding: 10px 8px;
       }
 
       .hero-actions {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
       }
 
       .btn-primary,
       .btn-ghost {
-        width: 100%;
-      }
-
-      .controls {
-        bottom: 10px;
-        padding: 8px 10px;
-        gap: 6px;
-      }
-
-      .slider-group input[type="range"] {
-        width: 58px;
+        width: auto;
+        padding: 9px 14px;
+        font-size: 0.82rem;
       }
     }
   </style>
