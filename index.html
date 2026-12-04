@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quantum Eye — منظومة الأمن السيبراني التفاعلية</title>
   <style>
+    /* =================================================================
+       1. إعدادات الألوان والثيمات الأساسية
+       ================================================================= */
     :root {
       --accent: #00f5d4;
       --accent-soft: rgba(0, 245, 212, 0.22);
@@ -87,10 +90,18 @@
       box-shadow: 0 0 12px var(--accent);
     }
 
-    .hero-content {
+    .hero-bottom-wrap {
       pointer-events: auto;
       margin-top: auto;
       margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .hero-content {
       padding: 18px 22px;
       border-radius: 22px;
       background: linear-gradient(180deg, rgba(5, 7, 12, 0.18), rgba(5, 7, 12, 0.86));
@@ -111,7 +122,7 @@
       font-size: clamp(0.88rem, 1.4vw, 0.98rem);
       color: var(--text-muted);
       max-width: 480px;
-      margin: 0 auto 18px;
+      margin: 0 auto;
       line-height: 1.6;
     }
 
@@ -253,6 +264,20 @@
       max-width: 560px;
       line-height: 1.65;
     }
+
+    @media (max-width: 768px) {
+      .hero-actions {
+        flex-direction: column;
+        width: 100%;
+        max-width: 340px;
+        gap: 10px;
+      }
+
+      .hero-actions .btn-primary,
+      .hero-actions .btn-ghost {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -267,11 +292,17 @@
         <span>Quantum Eye UI • منظومة استشعار وأمن سيبراني</span>
       </div>
 
-      <div class="hero-content">
-        <h1 class="hero-title">درعك الرقمي الذكي.</h1>
-        <p class="hero-subtitle">
-          واجهة تفاعلية تتبع المؤشر وتستجيب للنبضات لمنصات الأمن السيبراني.
-        </p>
+      <!-- ===============================================================
+           2. النصوص والأزرار الرئيسية (عدّلها حسب هوية مشروعك)
+           =============================================================== -->
+      <div class="hero-bottom-wrap">
+        <div class="hero-content">
+          <h1 class="hero-title">درعك الرقمي الذكي.</h1>
+          <p class="hero-subtitle">
+            واجهة تفاعلية تتبع المؤشر وتستجيب للنبضات لمنصات الأمن السيبراني.
+          </p>
+        </div>
+
         <div class="hero-actions">
           <button id="pulseDemoBtn" class="btn-primary" type="button">إطلاق نبضة فحص</button>
           <button id="scrollDemoBtn" class="btn-ghost" type="button">استكشاف أقسام المنصة</button>
@@ -308,6 +339,9 @@
   </div>
 
   <script>
+    /* =================================================================
+       3. محرك التفاعل والعين والمطر والنبضات
+       ================================================================= */
     const STORAGE_KEY = "quantum_eye_hero_settings_v1";
 
     const defaultSettings = {
@@ -828,4 +862,3 @@
   </script>
 </body>
 </html>
-
